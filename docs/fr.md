@@ -1,67 +1,154 @@
-# Template de démonstration
+# Xiaomi MiWiFi
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Suivez votre **routeur Xiaomi** (firmware MiWiFi : séries AX, BE, Redmi et mesh) depuis Gladys
+Assistant : qui est à la maison, l'état du routeur et celui de votre connexion Internet. Tout reste sur
+votre réseau local : l'intégration parle à l'interface web du routeur, sans le cloud Xiaomi.
 
-## Ce que vous obtenez
+Développée sans le matériel : vos retours sont bienvenus, dans
+[les issues du projet](https://github.com/guim31/gladys-miwifi/issues). Cette intégration n'est pas
+affiliée à Xiaomi.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Présentation
+
+- **Présence** : chaque appareil choisi (un téléphone, un portable, un NAS câblé) devient un capteur
+  de présence, présent tant que le routeur le liste comme connecté, en Wi-Fi, en câble ou via un
+  nœud mesh. Son adresse IP et sa connexion (Ethernet, Wi-Fi 2,4 GHz, Wi-Fi 5 GHz, Wi-Fi invité)
+  l'accompagnent.
+- **Routeur** : charge du processeur, mémoire, temps de fonctionnement, version du firmware, nombre
+  d'appareils connectés.
+- **Internet** : état de la connexion WAN, adresse IP publique, débits descendant et montant.
+- **Scènes** : un appareil arrivé ou parti, le premier arrivé, tout le monde parti, un appareil
+  inconnu connecté, Internet coupé et rétabli.
+- **Commande, désactivée par défaut** : redémarrer le routeur.
+- **Widgets** : l'état du routeur, et les appareils présents.
+
+## Prérequis
+
+- Un routeur Xiaomi ou Redmi avec l'interface web MiWiFi (la page `http://192.168.31.1` par
+  défaut), en mode routeur.
+- Son mot de passe d'administration.
+- Gladys Assistant 5.1 ou plus, sur le même réseau local que le routeur.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+Installez l'intégration (Intégrations → Installer depuis GitHub, adresse
+`https://github.com/guim31/gladys-miwifi`), puis renseignez :
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+- **Adresse du routeur** : l'adresse IP locale du routeur, comme dans votre navigateur
+  (`192.168.31.1` par défaut).
+- **Mot de passe d'administration** : le mot de passe de l'interface web. Gladys le conserve, et
+  seul un hachage parvient au routeur.
+- **Hachage de connexion** : laissez **Automatique**. Le routeur indique celui qu'il attend ; si un
+  modèle récent refuse un mot de passe correct, choisissez **SHA-256 (séries AX et BE)**, et pour un
+  ancien **SHA-1 (anciens firmwares)**.
+- **Intervalle de rafraîchissement** : la fréquence de lecture du routeur (10, 15, 30 ou
+  60 secondes).
+- **Délai de départ (minutes)** : un appareil devient absent quand le routeur ne l'a plus listé
+  pendant cette durée (5 minutes par défaut) : un téléphone en veille quitte le Wi-Fi quelques
+  minutes sans quitter la maison.
+- **Autoriser les commandes** : permet à l'action de scène et au bouton du widget de redémarrer le
+  routeur. Désactivé par défaut.
+- **Langue des noms** : la langue des noms de fonctionnalités et des textes envoyés par
+  l'intégration (Gladys ne lui donne pas la vôtre).
 
-## Actions
+Cliquez ensuite sur **Tester la connexion** : le rapport donne le modèle, le firmware, l'état
+d'Internet et le nombre d'appareils connectés.
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+## Appareils
 
-## Scènes
+Ouvrez l'onglet **Découverte** de l'intégration et ajoutez les appareils voulus.
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+### Le routeur
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+| Fonctionnalité          | Valeurs                                             |
+| ----------------------- | --------------------------------------------------- |
+| Charge du processeur    | %                                                   |
+| Mémoire utilisée        | %                                                   |
+| Temps de fonctionnement | heures                                              |
+| Version du firmware     | texte                                               |
+| Internet connecté       | oui / non (la connexion WAN du routeur)             |
+| Adresse IP publique     | texte (l'adresse côté WAN)                          |
+| Débit descendant        | Mbit/s, le trafic actuel du WAN                     |
+| Débit montant           | Mbit/s                                              |
+| Appareils connectés     | nombre d'appareils connectés maintenant (hors mesh) |
 
-## Tableau de bord
+### Appareils du réseau (présence)
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+L'onglet Découverte liste les appareils vus par le routeur pendant la dernière semaine, sous leur
+nom dans le routeur. Chacun a trois fonctionnalités : **Présence** (présent / absent), **Adresse
+IP** et **Connexion** (Ethernet, Wi-Fi 2,4 GHz, Wi-Fi 5 GHz, Wi-Fi invité). L'adresse et la
+connexion gardent leur dernière valeur pendant l'absence. Les nœuds mesh ne sont pas listés.
+
+## Widgets
+
+- **Routeur Xiaomi** : processeur, mémoire, débits, appareils connectés, Internet et adresse
+  publique, durée, firmware. Quand les commandes sont autorisées, un bouton **Redémarrer**, avec
+  confirmation ; le réglage **Afficher le bouton Redémarrer** le masque.
+- **Appareils présents** : les appareils suivis, sous le nom donné dans Gladys, présents d'abord,
+  avec leur connexion ou le temps écoulé depuis leur départ. Réglages : **Afficher** tous ou les
+  présents seulement, **Afficher la bande de connexion**.
+
+## Déclencheurs de scène
+
+- **Appareil arrivé** : un appareil suivi se reconnecte (un seul appareil au choix). Variables :
+  nom, adresse IP, connexion.
+- **Appareil parti** : un appareil suivi est absent depuis le délai de départ.
+- **Premier arrivé** : un appareil suivi arrive alors qu'aucun n'était présent.
+- **Tout le monde est parti** : le dernier appareil suivi présent est parti. Variable : ce dernier.
+- **Appareil inconnu connecté** : un appareil jamais vu rejoint le réseau. Variables : adresse MAC,
+  adresse IP, nom dans le routeur, connexion.
+- **Internet coupé** et **Internet rétabli** (avec la durée de la coupure en minutes).
+
+Aucun événement à la première lecture après un démarrage : l'intégration apprend le réseau tel
+qu'il est.
+
+## Actions de scène
+
+- **Redémarrer le routeur Xiaomi** : le réseau est coupé deux à trois minutes. Nécessite
+  **Autoriser les commandes**.
+
+## Actions de configuration
+
+- **Tester la connexion** : se reconnecte et lit le routeur. Un échec s'affiche en rouge, avec sa
+  raison.
+
+## Exemples de scènes
+
+- _Tout le monde est parti_ → baisser le chauffage et armer l'alarme.
+- _Premier arrivé_ → allumer l'entrée si le soleil est couché.
+- _Appareil inconnu connecté_ → envoyer un message avec son nom et sa connexion.
+- Chaque lundi à 4 h → _Redémarrer le routeur Xiaomi_.
+
+## Utilisation du réseau
+
+Une connexion, puis trois requêtes par lecture (`misystem/status`, `misystem/devicelist`,
+`xqnetwork/wan_info`) sur l'interface web locale, en HTTP simple comme votre navigateur. Rien ne
+part sur Internet. Le routeur garde la session un moment ; quand elle expire, l'intégration se
+reconnecte une fois. Un mot de passe refusé n'est retenté que toutes les cinq minutes.
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- **Mot de passe refusé** : vérifiez-le dans l'interface web du routeur. Un modèle récent (AX, BE)
+  qui refuse un mot de passe correct demande **Hachage de connexion** sur **SHA-256**.
+- **Le routeur ne répond pas** : vérifiez l'adresse, et que Gladys est sur le même réseau.
+- **Pas d'interface web MiWiFi** : l'adresse n'est pas celle d'un routeur Xiaomi en mode routeur
+  (en mode point d'accès ou répéteur, il ne liste pas les appareils).
+- **Un téléphone paraît absent alors qu'il est là** : augmentez le **Délai de départ (minutes)** ;
+  certains téléphones quittent le Wi-Fi en veille.
+- Logs détaillés : `LOG_LEVEL=debug` sur le conteneur.
+
+## Limites
+
+- Développée et testée contre un routeur simulé, construit d'après les réponses publiées par le
+  projet hass-miwifi, pas sur un vrai routeur.
+- La présence est ce que le routeur liste comme connecté : un appareil en veille profonde peut
+  disparaître jusqu'à son réveil.
+- Les débits sont le trafic actuel du WAN mesuré par le routeur, pas un test de débit.
+- Le Wi-Fi invité, la LED et les mises à jour du firmware ne sont pas gérés. Seul le routeur
+  principal est lu : les appareils derrière ses nœuds mesh sont vus, les nœuds eux-mêmes ne sont pas
+  suivis.
+
+## Retours
+
+Ouvrez une issue sur [GitHub](https://github.com/guim31/gladys-miwifi/issues) avec votre modèle, la
+version du firmware et le rapport de **Tester la connexion**.

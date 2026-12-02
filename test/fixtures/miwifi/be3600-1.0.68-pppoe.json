@@ -1,0 +1,251 @@
+{
+  "description": "Xiaomi BE3600-like (newEncryptMode 1: SHA-256 login), PPPoE WAN, a mesh node, a guest. Shapes from the answers published by hass-miwifi; values invented.",
+  "encryption": "sha256",
+  "init_info": {
+    "romversion": "1.0.68",
+    "countrycode": "EU",
+    "code": 0,
+    "id": "0000000000000000000000000000",
+    "routername": "Xiaomi_77C1",
+    "inited": 1,
+    "connect": 0,
+    "model": "xiaomi.router.rd15",
+    "hardware": "RD15",
+    "bound": 0,
+    "newEncryptMode": 1,
+    "language": "fr"
+  },
+  "status": {
+    "dev": [],
+    "code": 0,
+    "mem": {
+      "usage": 0.41,
+      "total": "512MB",
+      "hz": "",
+      "type": "DDR4"
+    },
+    "temperature": 0,
+    "count": {
+      "all_without_mash": 20,
+      "online": 4,
+      "all": 21,
+      "online_without_mash": 3
+    },
+    "hardware": {
+      "mac": "02:00:5E:00:53:15",
+      "platform": "RD15",
+      "version": "1.0.68",
+      "channel": "release",
+      "sn": "00000/B0BB00000"
+    },
+    "upTime": "864123.40",
+    "cpu": {
+      "core": 2,
+      "hz": "1.3GHz",
+      "load": 0.37
+    },
+    "wan": {
+      "downspeed": "6250000",
+      "maxdownloadspeed": "90000000",
+      "devname": "nil",
+      "upload": "1314095390",
+      "upspeed": "625000",
+      "maxuploadspeed": "40000000",
+      "download": "3855068297"
+    }
+  },
+  "wan_info": {
+    "info": {
+      "mac": "02:00:5E:00:53:16",
+      "mtu": "1492",
+      "details": {
+        "wanType": "pppoe",
+        "username": "fti/example",
+        "password": "not-a-real-password",
+        "service": "",
+        "ifname": "eth4"
+      },
+      "gateWay": "203.0.113.1",
+      "status": 1,
+      "uptime": 86000,
+      "dnsAddrs": "203.0.113.53",
+      "ipv6_info": {
+        "wanType": "off"
+      },
+      "link": 1,
+      "ipv4": [
+        {
+          "mask": "255.255.255.255",
+          "ip": "203.0.113.77"
+        }
+      ]
+    },
+    "code": 0
+  },
+  "devicelist": {
+    "mac": "02:00:5E:20:00:09",
+    "list": [
+      {
+        "mac": "02:00:5E:20:00:01",
+        "oname": "Pixel de Léa",
+        "isap": 0,
+        "parent": "",
+        "authority": {
+          "wan": 1,
+          "pridisk": 0,
+          "admin": 1,
+          "lan": 0
+        },
+        "push": 0,
+        "online": 1,
+        "name": "Pixel de Léa",
+        "times": 0,
+        "ip": [
+          {
+            "downspeed": "0",
+            "online": "5120",
+            "active": 1,
+            "upspeed": "0",
+            "ip": "192.168.31.20"
+          }
+        ],
+        "statistics": {
+          "downspeed": "0",
+          "online": "5120",
+          "upspeed": "0"
+        },
+        "icon": "",
+        "type": 2
+      },
+      {
+        "mac": "02:00:5E:20:00:02",
+        "oname": "TV salon",
+        "isap": 0,
+        "parent": "",
+        "authority": {
+          "wan": 1,
+          "pridisk": 0,
+          "admin": 1,
+          "lan": 0
+        },
+        "push": 0,
+        "online": 1,
+        "name": "TV salon",
+        "times": 0,
+        "ip": [
+          {
+            "downspeed": "0",
+            "online": "5120",
+            "active": 1,
+            "upspeed": "0",
+            "ip": "192.168.31.21"
+          }
+        ],
+        "statistics": {
+          "downspeed": "0",
+          "online": "5120",
+          "upspeed": "0"
+        },
+        "icon": "",
+        "type": 0
+      },
+      {
+        "mac": "02:00:5E:20:00:03",
+        "oname": "Mesh node",
+        "isap": 1,
+        "parent": "",
+        "authority": {
+          "wan": 1,
+          "pridisk": 0,
+          "admin": 1,
+          "lan": 0
+        },
+        "push": 0,
+        "online": 1,
+        "name": "Mesh node",
+        "times": 0,
+        "ip": [
+          {
+            "downspeed": "0",
+            "online": "5120",
+            "active": 1,
+            "upspeed": "0",
+            "ip": "192.168.31.5"
+          }
+        ],
+        "statistics": {
+          "downspeed": "0",
+          "online": "5120",
+          "upspeed": "0"
+        },
+        "icon": "",
+        "type": 0
+      },
+      {
+        "mac": "02:00:5E:20:00:04",
+        "oname": "",
+        "isap": 0,
+        "parent": "",
+        "authority": {
+          "wan": 1,
+          "pridisk": 0,
+          "admin": 1,
+          "lan": 0
+        },
+        "push": 0,
+        "online": 1,
+        "name": "",
+        "times": 0,
+        "ip": [
+          {
+            "downspeed": "0",
+            "online": "5120",
+            "active": 1,
+            "upspeed": "0",
+            "ip": "192.168.31.40"
+          }
+        ],
+        "statistics": {
+          "downspeed": "0",
+          "online": "5120",
+          "upspeed": "0"
+        },
+        "icon": "",
+        "type": 3
+      },
+      {
+        "mac": "02:00:5E:20:00:05",
+        "oname": "Old tablet",
+        "isap": 0,
+        "parent": "",
+        "authority": {
+          "wan": 1,
+          "pridisk": 0,
+          "admin": 1,
+          "lan": 0
+        },
+        "push": 0,
+        "online": 0,
+        "name": "Old tablet",
+        "times": 0,
+        "ip": [
+          {
+            "downspeed": "0",
+            "online": "5120",
+            "active": 1,
+            "upspeed": "0",
+            "ip": "192.168.31.41"
+          }
+        ],
+        "statistics": {
+          "downspeed": "0",
+          "online": "5120",
+          "upspeed": "0"
+        },
+        "icon": "",
+        "type": 1
+      }
+    ],
+    "code": 0
+  }
+}

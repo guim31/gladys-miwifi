@@ -1,0 +1,206 @@
+{
+  "description": "Xiaomi AX3000 (RA67-like), firmware 3.0.34, SHA-1 login (no newEncryptMode in init_info), static WAN. Shapes from the answers published by hass-miwifi; values invented.",
+  "encryption": "sha1",
+  "init_info": {
+    "romversion": "3.0.34",
+    "countrycode": "EU",
+    "code": 0,
+    "id": "0000000000000000000000000000",
+    "routername": "Xiaomi_5A2B",
+    "inited": 1,
+    "connect": 0,
+    "routerId": "00000000-0000-0000-0000-000000000000",
+    "model": "xiaomi.router.ra67",
+    "hardware": "RA67",
+    "bound": 0,
+    "language": "en",
+    "modules": {
+      "replacement_assistant": "1"
+    }
+  },
+  "status": {
+    "dev": [
+      {
+        "mac": "02:00:5E:10:00:01",
+        "maxdownloadspeed": "30541116",
+        "isap": 0,
+        "upload": "1128085312",
+        "upspeed": "11",
+        "downspeed": "0",
+        "online": "389",
+        "devname": "Phone",
+        "maxuploadspeed": "13220423",
+        "download": "2382101445"
+      }
+    ],
+    "code": 0,
+    "mem": {
+      "usage": 0.53,
+      "total": "256MB",
+      "hz": "1333MHz",
+      "type": "DDR3"
+    },
+    "temperature": 0,
+    "count": {
+      "all_without_mash": 12,
+      "online": 3,
+      "all": 12,
+      "online_without_mash": 3
+    },
+    "hardware": {
+      "mac": "02:00:5E:00:53:67",
+      "platform": "RA67",
+      "version": "3.0.34",
+      "channel": "release",
+      "sn": "00000/A0AA00000"
+    },
+    "upTime": "29186.96",
+    "cpu": {
+      "core": 4,
+      "hz": "716MHz",
+      "load": 0.12
+    },
+    "wan": {
+      "downspeed": "2250640",
+      "maxdownloadspeed": "30541558",
+      "devname": "nil",
+      "upload": "1314095390",
+      "upspeed": "192760",
+      "maxuploadspeed": "13221942",
+      "download": "3855068297"
+    }
+  },
+  "wan_info": {
+    "info": {
+      "mac": "02:00:5E:00:53:68",
+      "mtu": "1500",
+      "details": {
+        "wanType": "static",
+        "ifname": "eth4",
+        "ipaddr": "198.51.100.20",
+        "gateway": "198.51.100.1",
+        "netmask": "255.255.255.0",
+        "dns": ["198.51.100.1"]
+      },
+      "gateWay": "198.51.100.1",
+      "dnsAddrs1": "",
+      "status": 1,
+      "uptime": 29144,
+      "dnsAddrs": "198.51.100.1",
+      "ipv6_info": {
+        "wanType": "off"
+      },
+      "ipv6_show": 1,
+      "link": 1,
+      "ipv4": [
+        {
+          "mask": "255.255.255.0",
+          "ip": "198.51.100.20"
+        }
+      ]
+    },
+    "code": 0
+  },
+  "devicelist": {
+    "mac": "02:00:5E:10:00:01",
+    "list": [
+      {
+        "mac": "02:00:5E:10:00:01",
+        "oname": "Phone",
+        "isap": 0,
+        "parent": "",
+        "authority": {
+          "wan": 1,
+          "pridisk": 0,
+          "admin": 1,
+          "lan": 0
+        },
+        "push": 0,
+        "online": 1,
+        "name": "Phone",
+        "times": 0,
+        "ip": [
+          {
+            "downspeed": "0",
+            "online": "5120",
+            "active": 1,
+            "upspeed": "0",
+            "ip": "192.168.31.2"
+          }
+        ],
+        "statistics": {
+          "downspeed": "0",
+          "online": "5120",
+          "upspeed": "0"
+        },
+        "icon": "",
+        "type": 1
+      },
+      {
+        "mac": "02:00:5E:10:00:02",
+        "oname": "Laptop",
+        "isap": 0,
+        "parent": "",
+        "authority": {
+          "wan": 1,
+          "pridisk": 0,
+          "admin": 1,
+          "lan": 0
+        },
+        "push": 0,
+        "online": 1,
+        "name": "Laptop",
+        "times": 0,
+        "ip": [
+          {
+            "downspeed": "0",
+            "online": "5120",
+            "active": 1,
+            "upspeed": "0",
+            "ip": "192.168.31.3"
+          }
+        ],
+        "statistics": {
+          "downspeed": "0",
+          "online": "5120",
+          "upspeed": "0"
+        },
+        "icon": "",
+        "type": 2
+      },
+      {
+        "mac": "02:00:5E:10:00:03",
+        "oname": "NAS",
+        "isap": 0,
+        "parent": "",
+        "authority": {
+          "wan": 1,
+          "pridisk": 0,
+          "admin": 1,
+          "lan": 0
+        },
+        "push": 0,
+        "online": 1,
+        "name": "NAS",
+        "times": 0,
+        "ip": [
+          {
+            "downspeed": "0",
+            "online": "5120",
+            "active": 1,
+            "upspeed": "0",
+            "ip": "192.168.31.4"
+          }
+        ],
+        "statistics": {
+          "downspeed": "0",
+          "online": "5120",
+          "upspeed": "0"
+        },
+        "icon": "",
+        "type": 0
+      }
+    ],
+    "code": 0
+  }
+}

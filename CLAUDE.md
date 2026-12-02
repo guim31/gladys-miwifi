@@ -31,16 +31,23 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          SDK wiring only (src/app.js does the registering)
+src/app.js                        registers every handler on a GladysIntegration or the fake Gladys
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
+src/hub.js                        the reading timer, states, scene events, reboot, report
+src/devices.js                    router and client (presence) devices: ids, features, names
+src/presence.js                   departure delay of the followed devices
+src/miwifi/client.js              LuCI session: init_info, nonce login, stok, readings, reboot
+src/miwifi/model.js               readers of the MiWiFi answers (status, wan_info, devicelist)
+src/miwifi/errors.js              error kinds (unreachable, not_miwifi, auth, protocol)
+src/miwifi/http.js                the HTTP request of the client (test seam)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
+src/texts.js                      the four-language messages of the code, ActionFailure
+src/store.js                      /data/miwifi-state.json (MACs already seen)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys, same sections
+test/                             node --test, SDK fake Gladys + test/helpers/fakeMiWifi.js
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -78,8 +85,10 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** is in four languages (English, French, German with
+  "du", Spanish with "usted"): action messages, manifest texts, widget texts,
+  feature names and `docs/{en,fr,de,es}.md`, kept in sync. `test/i18n.test.js`
+  checks it.
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
 
@@ -259,3 +268,26 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Intégration MiWiFi (02/12/2026)
+
+Développée **sans routeur** : les fixtures `test/fixtures/miwifi/*.json` suivent la forme des réponses publiées
+par hass-miwifi (Apache-2.0, `tests/fixtures/`), valeurs inventées ; `test/helpers/fakeMiWifi.js` vérifie le vrai
+hachage de connexion et sert aussi derrière un vrai serveur HTTP (`serve()`), pour le test Docker.
+
+- **Connexion** : `POST /cgi-bin/luci/api/xqsystem/login` (formulaire) `username=admin`, `logtype=2`,
+  `nonce=0_<mac>_<secondes>_<aléa>`, `password=sha(nonce + sha(motdepasse + a2ffa5c9be07488bbb04a3a47d3c5f6a))`
+  → `{ code: 0, token }`. La clé est publique (page de connexion). SHA-1 sur les anciens firmwares, SHA-256 quand
+  `xqsystem/init_info` (sans connexion) porte `newEncryptMode: 1` ; sans ce champ (cas des fixtures de hass-miwifi,
+  RA67), on essaie SHA-1 puis SHA-256 et on garde celui qui marche. hass-miwifi ne détecte rien : il fait choisir.
+- **Appels** : `/cgi-bin/luci/;stok=<token>/api/<chemin>`. Jeton expiré : `{ code: 401 }` (HTTP 200), une seule
+  reconnexion. Toute autre erreur : `code` non nul.
+- **`misystem/status`** : nombres en **chaînes** (`upTime`, `wan.downspeed` en octets/s) ; `cpu.load` et
+  `mem.usage` en fraction 0..1 ; `count.online` hors nœuds mesh ; identité `hardware.{mac, platform, version, sn}`.
+- **`xqnetwork/wan_info`** : WAN établi = `info.uptime > 0` (règle de hass-miwifi) ; `info.ipv4` est un tableau
+  `[{ ip, mask }]` (ou masqué), repli `details.ipaddr`. **`details` peut contenir l'identifiant et le mot de passe
+  PPPoE** : n'en garder que `wanType`.
+- **`misystem/devicelist`** : les appareils connectés ; `type` 0 câble, 1 2,4 GHz, 2 5 GHz, 3 invité, 6 5 GHz
+  « jeu » ; `isap` = nœud mesh (pas proposé à la découverte). Un champ `online: 0` (certains firmwares) = pas vu.
+- **Commande** : `xqsystem/reboot?client=web` (le routeur peut raccrocher avant de répondre : pas une erreur).
+- Le routeur se bloque après plusieurs mots de passe faux : un refus n'est retenté qu'après 5 minutes.

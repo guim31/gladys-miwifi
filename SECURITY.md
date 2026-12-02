@@ -30,6 +30,21 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+What the integration handles:
+
+- **Secrets**: the administration password of the router, stored by Gladys in
+  the integration configuration. It never leaves the container in clear: the
+  login sends `sha(nonce + sha(password + key))`, as the web interface does.
+  The session token (`stok`) lives in memory only. Neither is ever logged.
+- **`/data`**: one file, `miwifi-state.json`, with the MAC addresses already
+  seen on the network and their first-seen date (for the "unknown device
+  connected" trigger). No password, no token.
+- **Network**: plain HTTP to the local address of the router only (the MiWiFi
+  web interface has no local HTTPS). The WAN details of the router may contain
+  the PPPoE user and password: the integration keeps only the WAN state, its
+  address and its type.
+- **Command**: the reboot of the router, only when "Allow commands" is ticked.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and the Xiaomi router and firmware.

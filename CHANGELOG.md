@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-02
+
 ### Added
 
 - Xiaomi routers with the MiWiFi web interface (AX, BE, Redmi, mesh), read
@@ -26,3 +28,6 @@ the notes of the version's GitHub Release.
   commands" (off by default).
 - Widgets: the router, and the devices at home.
 - Documentation in English, French, German and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-miwifi/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-miwifi/releases/tag/v1.0.0

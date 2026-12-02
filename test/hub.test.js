@@ -371,3 +371,27 @@ test('a reboot asked by Gladys fires no Internet event while the router restarts
   await later(w, 10);
   assert.equal(events(w, 'internet_down').length, 1, 'a real outage later');
 });
+
+test('a WAN that stays down after a reboot is reported once the quiet window is over', async (t) => {
+  const w = await world(t, { config: baseConfig({ allow_commands: true }) });
+  await w.fake.sceneAction('reboot_router');
+  w.router.setWanUp(false);
+  await later(w, 2);
+  assert.equal(events(w, 'internet_down').length, 0);
+  await later(w, 10);
+  assert.equal(events(w, 'internet_down').length, 1);
+  w.router.setWanUp(true);
+  await later(w, 1);
+  assert.equal(events(w, 'internet_up').length, 1);
+});
+
+test('wan_info refused for long: the last WAN state is not republished as current', async (t) => {
+  const w = await world(t);
+  await createAll(w);
+  const wan = ids(w.gladys).router().feature('wan_connected');
+  const count = () => w.fake.states.filter((s) => s.device_feature_external_id === wan).length;
+  const before = count();
+  w.router.wan = { code: 1523 };
+  await later(w, 7 * 60);
+  assert.equal(count(), before, 'no heartbeat of a stale value');
+});

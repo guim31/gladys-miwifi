@@ -374,6 +374,8 @@ export class MiWifiHub {
     const widgetsChanged = new Set();
     // WAN information refused this time: the last one stands (no false transition).
     const wan = reading.wan ? parseWan(reading.wan) : this.snapshot.wan;
+    // A last value kept for the transitions, never shown nor published as current.
+    this.snapshot.wanStale = !reading.wan;
     await this.applyWan(wan, now, widgetsChanged);
 
     const listed = parseDeviceList(reading.devices);
@@ -445,6 +447,10 @@ export class MiWifiHub {
         await this.fire(TRIGGERS.INTERNET_UP, { down_minutes: downMinutes });
       }
       this.silentOutage = false;
+    } else if (!wan.up && this.silentOutage && !quiet) {
+      // Still down once the reboot window is over: a real outage after all.
+      this.silentOutage = false;
+      await this.fire(TRIGGERS.INTERNET_DOWN, {});
     }
   }
 
@@ -688,10 +694,10 @@ export class MiWifiHub {
       add(ids.feature(FEATURE_KEYS.DOWNLOAD), status.download);
       add(ids.feature(FEATURE_KEYS.UPLOAD), status.upload);
       add(ids.feature(FEATURE_KEYS.CONNECTED), status.onlineCount);
-      if (wan && wan.up !== null) {
+      if (wan && wan.up !== null && !this.snapshot.wanStale) {
         add(ids.feature(FEATURE_KEYS.WAN), wan.up ? 1 : 0);
       }
-      add(ids.feature(FEATURE_KEYS.WAN_IP), text(wan?.ip));
+      add(ids.feature(FEATURE_KEYS.WAN_IP), text(this.snapshot.wanStale ? null : wan?.ip));
     }
     for (const mac of this.followedClients()) {
       const ids = clientIds(this.gladys, mac);

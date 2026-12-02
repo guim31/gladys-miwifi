@@ -175,7 +175,7 @@ async function getRouter(hub, { settings = {}, language = 'en' }) {
   value(status.onlineCount, TEXT.devices, 'monitor');
 
   const items = [];
-  if (wan && wan.up !== null) {
+  if (wan && wan.up !== null && !hub.snapshot.wanStale) {
     items.push({
       label: t(TEXT.internet, language),
       icon: wan.up ? 'globe' : 'x-circle',

@@ -1,177 +1,678 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Xiaomi MiWiFi",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Xiaomi routers (MiWiFi): presence of your devices, router health, Internet, locally.",
+    "fr": "Routeurs Xiaomi (MiWiFi) : présence des appareils, état du routeur, Internet, en local.",
+    "de": "Xiaomi-Router (MiWiFi): Anwesenheit deiner Geräte, Router-Zustand, Internet, lokal.",
+    "es": "Routers Xiaomi (MiWiFi): presencia de sus dispositivos, estado del router, Internet, en local."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-miwifi:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-miwifi/main/cover.png",
+  "categories": ["network"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Your Xiaomi router",
+        "fr": "Votre routeur Xiaomi",
+        "de": "Dein Xiaomi-Router",
+        "es": "Su router Xiaomi"
       },
-      "links": [
+      "description": {
+        "en": "The integration logs in to the local web interface of the router (MiWiFi), with the administration password. Nothing goes through the Xiaomi cloud.",
+        "fr": "L'intégration se connecte à l'interface web locale du routeur (MiWiFi), avec le mot de passe d'administration. Rien ne passe par le cloud Xiaomi.",
+        "de": "Die Integration meldet sich an der lokalen Weboberfläche des Routers (MiWiFi) an, mit dem Administrationspasswort. Nichts läuft über die Xiaomi-Cloud.",
+        "es": "La integración se conecta a la interfaz web local del router (MiWiFi), con la contraseña de administración. Nada pasa por la nube de Xiaomi."
+      }
+    },
+    {
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Router address",
+        "fr": "Adresse du routeur",
+        "de": "Router-Adresse",
+        "es": "Dirección del router"
+      },
+      "description": {
+        "en": "Local IP address of the router, as in your browser.",
+        "fr": "Adresse IP locale du routeur, comme dans votre navigateur.",
+        "de": "Lokale IP-Adresse des Routers, wie in deinem Browser.",
+        "es": "Dirección IP local del router, como en su navegador."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.31.1",
+        "fr": "ex. 192.168.31.1",
+        "de": "z. B. 192.168.31.1",
+        "es": "p. ej. 192.168.31.1"
+      },
+      "required": true,
+      "default": ""
+    },
+    {
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Administration password",
+        "fr": "Mot de passe d'administration",
+        "de": "Administrationspasswort",
+        "es": "Contraseña de administración"
+      },
+      "description": {
+        "en": "The password of the router web interface (user admin).",
+        "fr": "Le mot de passe de l'interface web du routeur (utilisateur admin).",
+        "de": "Das Passwort der Weboberfläche des Routers (Benutzer admin).",
+        "es": "La contraseña de la interfaz web del router (usuario admin)."
+      },
+      "required": true
+    },
+    {
+      "key": "encryption",
+      "type": "select",
+      "label": {
+        "en": "Login hash",
+        "fr": "Hachage de connexion",
+        "de": "Anmelde-Hash",
+        "es": "Hash de conexión"
+      },
+      "description": {
+        "en": "Automatic asks the router. Force SHA-256 if a recent model refuses a correct password.",
+        "fr": "Automatique interroge le routeur. Forcez SHA-256 si un modèle récent refuse un mot de passe correct.",
+        "de": "Automatisch fragt den Router. Erzwinge SHA-256, wenn ein neues Modell ein richtiges Passwort ablehnt.",
+        "es": "Automático consulta al router. Fuerce SHA-256 si un modelo reciente rechaza una contraseña correcta."
+      },
+      "default": "auto",
+      "options": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "value": "auto",
+          "label": {
+            "en": "Automatic",
+            "fr": "Automatique",
+            "de": "Automatisch",
+            "es": "Automático"
+          }
+        },
+        {
+          "value": "sha1",
+          "label": {
+            "en": "SHA-1 (older firmware)",
+            "fr": "SHA-1 (anciens firmwares)",
+            "de": "SHA-1 (ältere Firmware)",
+            "es": "SHA-1 (firmware antiguo)"
+          }
+        },
+        {
+          "value": "sha256",
+          "label": {
+            "en": "SHA-256 (AX and BE series)",
+            "fr": "SHA-256 (séries AX et BE)",
+            "de": "SHA-256 (AX- und BE-Serie)",
+            "es": "SHA-256 (series AX y BE)"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
+      "key": "poll_interval",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
+      "label": {
+        "en": "Refresh interval",
+        "fr": "Intervalle de rafraîchissement",
+        "de": "Aktualisierungsintervall",
+        "es": "Intervalo de actualización"
+      },
+      "default": "30",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "10",
+          "label": {
+            "en": "10 seconds",
+            "fr": "10 secondes",
+            "de": "10 Sekunden",
+            "es": "10 segundos"
+          }
+        },
+        {
+          "value": "15",
+          "label": {
+            "en": "15 seconds",
+            "fr": "15 secondes",
+            "de": "15 Sekunden",
+            "es": "15 segundos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 seconds",
+            "fr": "30 secondes",
+            "de": "30 Sekunden",
+            "es": "30 segundos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "60 seconds",
+            "fr": "60 secondes",
+            "de": "60 Sekunden",
+            "es": "60 segundos"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+      "key": "presence_section",
+      "type": "section",
+      "label": {
+        "en": "Presence",
+        "fr": "Présence",
+        "de": "Anwesenheit",
+        "es": "Presencia"
       },
-      "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "description": {
+        "en": "Add the devices to follow (phones…) from the Discovery tab: each becomes a presence sensor.",
+        "fr": "Ajoutez les appareils à suivre (téléphones…) depuis l'onglet Découverte : chacun devient un capteur de présence.",
+        "de": "Füge die zu verfolgenden Geräte (Handys…) im Tab „Entdecken“ hinzu: Jedes wird ein Anwesenheitssensor.",
+        "es": "Añada los dispositivos a seguir (teléfonos…) desde la pestaña Descubrir: cada uno se convierte en un sensor de presencia."
+      }
+    },
+    {
+      "key": "away_delay",
+      "type": "number",
+      "label": {
+        "en": "Departure delay (minutes)",
+        "fr": "Délai de départ (minutes)",
+        "de": "Abwesenheitsverzögerung (Minuten)",
+        "es": "Retardo de salida (minutos)"
+      },
+      "description": {
+        "en": "A device is away once unseen for this long: a sleeping phone leaves the Wi-Fi for a few minutes.",
+        "fr": "Un appareil est absent après cette durée sans être vu : un téléphone en veille quitte le Wi-Fi quelques minutes.",
+        "de": "Ein Gerät gilt als abwesend, wenn es so lange nicht gesehen wurde: Ein schlafendes Handy verlässt das WLAN für ein paar Minuten.",
+        "es": "Un dispositivo está ausente tras este tiempo sin verse: un teléfono en reposo deja el Wi-Fi unos minutos."
+      },
+      "default": 5,
+      "min": 0,
+      "max": 60
+    },
+    {
+      "key": "commands_section",
+      "type": "section",
+      "label": {
+        "en": "Commands",
+        "fr": "Commandes",
+        "de": "Befehle",
+        "es": "Órdenes"
+      }
+    },
+    {
+      "key": "allow_commands",
+      "type": "boolean",
+      "label": {
+        "en": "Allow commands",
+        "fr": "Autoriser les commandes",
+        "de": "Befehle erlauben",
+        "es": "Permitir órdenes"
+      },
+      "description": {
+        "en": "Lets scenes and the router widget reboot the router.",
+        "fr": "Permet aux scènes et au widget du routeur de redémarrer le routeur.",
+        "de": "Erlaubt Szenen und dem Router-Widget, den Router neu zu starten.",
+        "es": "Permite a las escenas y al widget del router reiniciar el router."
+      },
+      "default": false
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the names",
+        "fr": "Langue des noms",
+        "de": "Sprache der Namen",
+        "es": "Idioma de los nombres"
+      },
+      "description": {
+        "en": "Language of the feature names and the texts sent by the integration.",
+        "fr": "Langue des noms de fonctionnalités et des textes envoyés par l'intégration.",
+        "de": "Sprache der Funktionsnamen und der von der Integration gesendeten Texte.",
+        "es": "Idioma de los nombres de funciones y de los textos enviados por la integración."
+      },
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "device_arrived",
+      "label": {
+        "en": "Device arrived",
+        "fr": "Appareil arrivé",
+        "de": "Gerät angekommen",
+        "es": "Dispositivo llegado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A followed device connects to the network again.",
+        "fr": "Un appareil suivi se reconnecte au réseau.",
+        "de": "Ein verfolgtes Gerät verbindet sich wieder mit dem Netzwerk.",
+        "es": "Un dispositivo seguido se vuelve a conectar a la red."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "ip",
+          "type": "string",
+          "label": {
+            "en": "IP address",
+            "fr": "Adresse IP",
+            "de": "IP-Adresse",
+            "es": "Dirección IP"
+          }
+        },
+        {
+          "key": "connection",
+          "type": "string",
+          "label": {
+            "en": "Connection",
+            "fr": "Connexion",
+            "de": "Verbindung",
+            "es": "Conexión"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device_left",
+      "label": {
+        "en": "Device left",
+        "fr": "Appareil parti",
+        "de": "Gerät gegangen",
+        "es": "Dispositivo ido"
+      },
+      "description": {
+        "en": "A followed device has been away for the departure delay.",
+        "fr": "Un appareil suivi est absent depuis le délai de départ.",
+        "de": "Ein verfolgtes Gerät ist seit der Abwesenheitsverzögerung weg.",
+        "es": "Un dispositivo seguido lleva ausente el retardo de salida."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "first_arrived",
+      "label": {
+        "en": "First person home",
+        "fr": "Premier arrivé",
+        "de": "Erste Person zu Hause",
+        "es": "Primera persona en casa"
+      },
+      "description": {
+        "en": "A followed device arrives while none was present.",
+        "fr": "Un appareil suivi arrive alors qu'aucun n'était présent.",
+        "de": "Ein verfolgtes Gerät kommt an, während keines anwesend war.",
+        "es": "Un dispositivo seguido llega cuando ninguno estaba presente."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "everyone_left",
+      "label": {
+        "en": "Everyone left",
+        "fr": "Tout le monde est parti",
+        "de": "Alle sind weg",
+        "es": "Todos se han ido"
+      },
+      "description": {
+        "en": "The last followed device present has left.",
+        "fr": "Le dernier appareil suivi présent est parti.",
+        "de": "Das letzte anwesende verfolgte Gerät ist gegangen.",
+        "es": "El último dispositivo seguido presente se ha ido."
+      },
+      "variables": [
+        {
+          "key": "last_name",
+          "type": "string",
+          "label": {
+            "en": "Last device to leave",
+            "fr": "Dernier appareil parti",
+            "de": "Zuletzt gegangenes Gerät",
+            "es": "Último dispositivo en irse"
+          }
+        }
+      ]
+    },
+    {
+      "key": "unknown_device_connected",
+      "label": {
+        "en": "Unknown device connected",
+        "fr": "Appareil inconnu connecté",
+        "de": "Unbekanntes Gerät verbunden",
+        "es": "Dispositivo desconocido conectado"
+      },
+      "description": {
+        "en": "A device never seen before joins the network.",
+        "fr": "Un appareil jamais vu rejoint le réseau.",
+        "de": "Ein nie gesehenes Gerät tritt dem Netzwerk bei.",
+        "es": "Un dispositivo nunca visto se une a la red."
+      },
+      "variables": [
+        {
+          "key": "mac",
+          "type": "string",
+          "label": {
+            "en": "MAC address",
+            "fr": "Adresse MAC",
+            "de": "MAC-Adresse",
+            "es": "Dirección MAC"
+          }
+        },
+        {
+          "key": "ip",
+          "type": "string",
+          "label": {
+            "en": "IP address",
+            "fr": "Adresse IP",
+            "de": "IP-Adresse",
+            "es": "Dirección IP"
+          }
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Name in the router",
+            "fr": "Nom dans le routeur",
+            "de": "Name im Router",
+            "es": "Nombre en el router"
+          }
+        },
+        {
+          "key": "connection",
+          "type": "string",
+          "label": {
+            "en": "Connection",
+            "fr": "Connexion",
+            "de": "Verbindung",
+            "es": "Conexión"
+          }
+        }
+      ]
+    },
+    {
+      "key": "internet_down",
+      "label": {
+        "en": "Internet down",
+        "fr": "Internet coupé",
+        "de": "Internet ausgefallen",
+        "es": "Internet cortado"
+      },
+      "description": {
+        "en": "The WAN connection of the router went down.",
+        "fr": "La connexion WAN du routeur est tombée.",
+        "de": "Die WAN-Verbindung des Routers ist ausgefallen.",
+        "es": "La conexión WAN del router se ha caído."
+      }
+    },
+    {
+      "key": "internet_up",
+      "label": {
+        "en": "Internet restored",
+        "fr": "Internet rétabli",
+        "de": "Internet wiederhergestellt",
+        "es": "Internet restablecido"
+      },
+      "description": {
+        "en": "The WAN connection of the router is back.",
+        "fr": "La connexion WAN du routeur est revenue.",
+        "de": "Die WAN-Verbindung des Routers ist zurück.",
+        "es": "La conexión WAN del router ha vuelto."
+      },
+      "variables": [
+        {
+          "key": "down_minutes",
+          "type": "number",
+          "label": {
+            "en": "Outage duration (minutes)",
+            "fr": "Durée de la coupure (minutes)",
+            "de": "Dauer des Ausfalls (Minuten)",
+            "es": "Duración del corte (minutos)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "reboot_router",
+      "label": {
+        "en": "Reboot the Xiaomi router",
+        "fr": "Redémarrer le routeur Xiaomi",
+        "de": "Xiaomi-Router neu starten",
+        "es": "Reiniciar el router Xiaomi"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
-        }
-      ]
+      "description": {
+        "en": "Restarts the router: the network is cut for two to three minutes. Needs \"Allow commands\".",
+        "fr": "Redémarre le routeur : le réseau est coupé deux à trois minutes. Nécessite « Autoriser les commandes ».",
+        "de": "Startet den Router neu: Das Netzwerk ist zwei bis drei Minuten weg. Braucht „Befehle erlauben“.",
+        "es": "Reinicia el router: la red se corta de dos a tres minutos. Requiere «Permitir órdenes»."
+      },
+      "timeout_seconds": 30
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "router",
+      "label": {
+        "en": "Xiaomi router",
+        "fr": "Routeur Xiaomi",
+        "de": "Xiaomi-Router",
+        "es": "Router Xiaomi"
+      },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "CPU, memory, rates, connected devices, Internet, uptime, firmware.",
+        "fr": "Processeur, mémoire, débits, appareils connectés, Internet, durée, firmware.",
+        "de": "CPU, Speicher, Raten, verbundene Geräte, Internet, Laufzeit, Firmware.",
+        "es": "CPU, memoria, velocidades, dispositivos, Internet, tiempo, firmware."
       },
       "icon": "activity",
-      "action_timeout_seconds": 15
+      "action_timeout_seconds": 30,
+      "settings": [
+        {
+          "key": "show_reboot",
+          "type": "boolean",
+          "label": {
+            "en": "Show the Reboot button",
+            "fr": "Afficher le bouton Redémarrer",
+            "de": "Neustart-Taste anzeigen",
+            "es": "Mostrar el botón Reiniciar"
+          },
+          "default": true
+        }
+      ]
+    },
+    {
+      "key": "presence",
+      "label": {
+        "en": "Devices at home",
+        "fr": "Appareils présents",
+        "de": "Geräte zu Hause",
+        "es": "Dispositivos en casa"
+      },
+      "description": {
+        "en": "The devices followed as presence sensors, present first.",
+        "fr": "Les appareils suivis comme capteurs de présence, présents d'abord.",
+        "de": "Die als Anwesenheitssensoren verfolgten Geräte, anwesende zuerst.",
+        "es": "Los dispositivos seguidos como sensores de presencia, presentes primero."
+      },
+      "icon": "users",
+      "settings": [
+        {
+          "key": "show",
+          "type": "select",
+          "label": {
+            "en": "Show",
+            "fr": "Afficher",
+            "de": "Anzeigen",
+            "es": "Mostrar"
+          },
+          "default": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": {
+                "en": "All followed devices",
+                "fr": "Tous les appareils suivis",
+                "de": "Alle verfolgten Geräte",
+                "es": "Todos los dispositivos seguidos"
+              }
+            },
+            {
+              "value": "present",
+              "label": {
+                "en": "Present devices only",
+                "fr": "Appareils présents seulement",
+                "de": "Nur anwesende Geräte",
+                "es": "Solo dispositivos presentes"
+              }
+            }
+          ]
+        },
+        {
+          "key": "show_band",
+          "type": "boolean",
+          "label": {
+            "en": "Show the connection band",
+            "fr": "Afficher la bande de connexion",
+            "de": "Verbindungsband anzeigen",
+            "es": "Mostrar la banda de conexión"
+          },
+          "default": true
+        }
+      ]
     }
   ]
 }

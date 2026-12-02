@@ -1,61 +1,152 @@
-# Demo Devices Template
+# Xiaomi MiWiFi
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Follow your **Xiaomi router** (MiWiFi firmware: AX, BE, Redmi and mesh series) from Gladys Assistant:
+who is at home, the health of the router and the state of your Internet connection. Everything stays
+on your local network: the integration talks to the web interface of the router, without the Xiaomi
+cloud.
 
-## What you get
+Developed without the hardware: feedback welcome, on
+[the issues of the project](https://github.com/guim31/gladys-miwifi/issues). This integration is not
+affiliated with Xiaomi.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## Overview
+
+- **Presence**: each device you choose (a phone, a laptop, a wired NAS) becomes a presence sensor,
+  present while the router lists it as connected, on its Wi-Fi, on a cable or through a mesh node.
+  Its IP address and its connection (Ethernet, Wi-Fi 2.4 GHz, Wi-Fi 5 GHz, guest Wi-Fi) come with
+  it.
+- **Router**: CPU load, memory, uptime, firmware version, number of connected devices.
+- **Internet**: whether the WAN connection is up, the public IP address, the download and upload
+  rates.
+- **Scenes**: a device arrived or left, the first person home, everyone left, an unknown device
+  connected, Internet down and restored.
+- **Command, disabled by default**: rebooting the router.
+- **Widgets**: the health of the router, and the devices at home.
+
+## Requirements
+
+- A Xiaomi or Redmi router with the MiWiFi web interface (the page `http://192.168.31.1` by default),
+  in router mode.
+- Its administration password.
+- Gladys Assistant 5.1 or later, on the same local network as the router.
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+Install the integration (Integrations → Install from GitHub, address
+`https://github.com/guim31/gladys-miwifi`), then fill in:
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+- **Router address**: the local IP address of the router, as in your browser (`192.168.31.1` by
+  default).
+- **Administration password**: the password of the web interface. It is stored by Gladys, and only
+  a hash of it ever reaches the router.
+- **Login hash**: leave **Automatic**. The router tells which one it expects; if a recent model
+  refuses a correct password, choose **SHA-256 (AX and BE series)**, and for an old one **SHA-1
+  (older firmware)**.
+- **Refresh interval**: how often the router is read (10, 15, 30 or 60 seconds).
+- **Departure delay (minutes)**: a device becomes away once the router has not listed it for this
+  long (5 minutes by default): a phone asleep leaves the Wi-Fi for a few minutes without leaving
+  home.
+- **Allow commands**: lets the scene action and the widget button reboot the router. Off by
+  default.
+- **Language of the names**: the language of the feature names and of the texts sent by the
+  integration (Gladys does not tell it yours).
 
-## Actions
+Then click **Test the connection**: the report tells the model, the firmware, the Internet state and
+the number of connected devices.
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+## Devices
 
-## Scenes
+Open the **Discovery** tab of the integration and add the devices you want.
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+### The router
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+| Feature            | Values                                       |
+| ------------------ | -------------------------------------------- |
+| CPU load           | %                                            |
+| Memory used        | %                                            |
+| Uptime             | hours                                        |
+| Firmware version   | text                                         |
+| Internet connected | yes / no (the WAN connection of the router)  |
+| Public IP address  | text (the address on the WAN side)           |
+| Download rate      | Mbit/s, the current traffic of the WAN       |
+| Upload rate        | Mbit/s                                       |
+| Connected devices  | number of devices connected now (mesh aside) |
 
-## Dashboard
+### Network devices (presence)
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+The Discovery tab lists the devices the router has listed since the integration started (kept a week), under their name in
+the router. Each one has three features: **Presence** (present / away), **IP address** and
+**Connection** (Ethernet, Wi-Fi 2.4 GHz, Wi-Fi 5 GHz, guest Wi-Fi). The address and the connection
+keep their last value while the device is away. The mesh nodes are not listed.
+
+## Widgets
+
+- **Xiaomi router**: CPU, memory, rates, connected devices, Internet and public address, uptime,
+  firmware. When the commands are allowed, a **Reboot** button, with a confirmation; the setting
+  **Show the Reboot button** hides it.
+- **Devices at home**: the devices you follow, under the name you gave them in Gladys, present
+  first, with their connection or the time since they left. Settings: **Show** all of them or the
+  present ones only, **Show the connection band**.
+
+## Scene triggers
+
+- **Device arrived**: a followed device connects again (optionally one device only). Variables:
+  name, IP address, connection.
+- **Device left**: a followed device has been away for the departure delay.
+- **First person home**: a followed device arrives while none was present.
+- **Everyone left**: the last followed device present has left. Variable: the last one.
+- **Unknown device connected**: a device never seen before joins the network. Variables: MAC
+  address, IP address, name in the router, connection.
+- **Internet down** and **Internet restored** (with the outage duration in minutes).
+
+No event fires at the first reading after a start: the integration learns the network as it is.
+
+## Scene actions
+
+- **Reboot the Xiaomi router**: the network is cut for two to three minutes. Needs **Allow
+  commands**.
+
+## Configuration actions
+
+- **Test the connection**: logs in again and reads the router. A failure shows in red with its
+  reason.
+
+## Scene examples
+
+- _Everyone left_ → turn the heating down and arm the alarm.
+- _First person home_ → turn on the hall light if the sun has set.
+- _Unknown device connected_ → send a message with its name and connection.
+- Every Monday at 4:00 → _Reboot the Xiaomi router_.
+
+## Network use
+
+One login, then three requests per reading (`misystem/status`, `misystem/devicelist`,
+`xqnetwork/wan_info`) on the local web interface, in plain HTTP as your browser does. Nothing goes to
+the Internet. The router keeps the session for a while; when it expires the integration logs in
+again once. A refused password is tried again only every five minutes.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **Password refused**: check it in the web interface of the router. A recent model (AX, BE) that
+  refuses a correct password needs **Login hash** on **SHA-256**.
+- **The router does not answer**: check the address, and that Gladys is on the same network.
+- **No MiWiFi web interface**: the address is not the one of a Xiaomi router in router mode (a
+  router in access point or repeater mode does not list the devices).
+- **A phone shows away while at home**: raise the **Departure delay (minutes)**; some phones leave
+  the Wi-Fi when asleep.
+- Detailed logs: set `LOG_LEVEL=debug` on the container.
+
+## Limits
+
+- Developed and tested against a simulated router built from the answers published by the
+  hass-miwifi project, not on real hardware.
+- Presence is what the router lists as connected: a device in deep sleep may disappear until it
+  wakes up.
+- The rates are the current traffic of the WAN as the router measures it, not a speed test.
+- The guest Wi-Fi, the LED and the firmware updates are not handled. Only the main router is read:
+  the devices behind its mesh nodes are seen, the nodes themselves are not followed.
+
+## Feedback
+
+Open an issue on [GitHub](https://github.com/guim31/gladys-miwifi/issues) with your model, your
+firmware version and the report of **Test the connection**.

@@ -274,3 +274,100 @@ test('heartbeat: an unchanged value is sent again after six hours', async (t) =>
   await later(w, 6 * 60);
   assert.equal(count(), before + 1);
 });
+
+// --- Regressions found in review ------------------------------------------------
+
+test('router outage then back with nobody reconnected yet: the delay starts again', async (t) => {
+  const w = await world(t, { config: baseConfig({ away_delay: 5 }) });
+  await createAll(w);
+  w.router.online = false;
+  await later(w, 6);
+  w.router.online = true;
+  for (const mac of [PHONE, LAPTOP, '02:00:5E:10:00:03']) {
+    w.router.disconnect(mac);
+  }
+  await later(w, 1);
+  assert.equal(events(w, 'device_left').length, 0, 'nobody sent away at the return');
+  assert.equal(events(w, 'everyone_left').length, 0);
+  w.router.connect(PHONE, { name: 'Phone' });
+  await later(w, 5);
+  assert.equal(events(w, 'device_left').length, 2, 'the others, a full delay later');
+  assert.equal(events(w, 'everyone_left').length, 0, 'the phone came back');
+});
+
+test('adding a device does not swallow the departure of another one', async (t) => {
+  const w = await world(t, { config: baseConfig({ away_delay: 5 }) });
+  await createAll(w, (d) => d.name === 'Phone');
+  w.router.disconnect(PHONE);
+  await later(w, 4);
+  w.clock.advance(2 * 60_000);
+  const laptop = w.fake.discoveredDevices.find((d) => d.name === 'Laptop');
+  await w.fake.deviceCreated(laptop);
+  assert.equal(events(w, 'device_left').length, 0, 'not decided at creation');
+  await w.hub.pollAll();
+  assert.equal(events(w, 'device_left').length, 1);
+});
+
+test('first person home: not when someone leaves as another arrives', async (t) => {
+  const w = await world(t, { config: baseConfig({ away_delay: 0 }) });
+  await createAll(w, (d) => d.name === 'Phone' || d.name === 'Laptop');
+  w.router.disconnect(LAPTOP);
+  await later(w, 1);
+  w.router.connect(LAPTOP, { name: 'Laptop' });
+  w.router.disconnect(PHONE);
+  await later(w, 1);
+  assert.equal(events(w, 'device_arrived').length, 1);
+  assert.equal(events(w, 'first_arrived').length, 0, 'the phone was home before');
+});
+
+test('another router at the address: its devices are learned, not unknown', async (t) => {
+  const first = await createWorld();
+  await first.app.stop();
+  const router = new FakeMiWifi({ fixture: 'be3600-1.0.68-pppoe' });
+  router.password = PASSWORD;
+  const w = await world(t, { dataDir: first.dataDir, router });
+  assert.equal(events(w, 'unknown_device_connected').length, 0);
+  router.connect('02:00:5E:20:00:42');
+  await later(w, 1);
+  assert.equal(events(w, 'unknown_device_connected').length, 1);
+});
+
+test('wan_info refused once: no false Internet event, and its return is logged', async (t) => {
+  const w = await world(t);
+  const good = w.router.wan;
+  w.router.wan = { code: 1523 };
+  await later(w, 1);
+  w.router.wan = good;
+  w.router.setWanUp(false);
+  await later(w, 1);
+  assert.equal(events(w, 'internet_down').length, 1, 'the transition is seen');
+  assert.ok(!w.hub.warned.has('gap:wan_info'));
+});
+
+test('the session survives an outage: the learned hash is kept', async (t) => {
+  const router = new FakeMiWifi({ fixture: 'be3600-1.0.68-pppoe', initInfo: false });
+  router.password = PASSWORD;
+  const w = await world(t, { router });
+  assert.equal(router.logins.refused, 1, 'SHA-1 tried once');
+  for (let i = 0; i < 3; i += 1) {
+    router.online = false;
+    await later(w, 1);
+    router.online = true;
+    router.expireTokens();
+    await later(w, 1);
+  }
+  assert.equal(router.logins.refused, 1, 'never again');
+});
+
+test('a reboot asked by Gladys fires no Internet event while the router restarts', async (t) => {
+  const w = await world(t, { config: baseConfig({ allow_commands: true }) });
+  await w.fake.sceneAction('reboot_router');
+  w.router.setWanUp(false);
+  await later(w, 2);
+  w.router.setWanUp(true);
+  await later(w, 2);
+  assert.equal(events(w, 'internet_down').length + events(w, 'internet_up').length, 0);
+  w.router.setWanUp(false);
+  await later(w, 10);
+  assert.equal(events(w, 'internet_down').length, 1, 'a real outage later');
+});

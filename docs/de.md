@@ -73,7 +73,7 @@ Anzahl verbundener Geräte.
 
 ### Netzwerkgeräte (Anwesenheit)
 
-Der Tab Entdecken listet die Geräte, die der Router in der letzten Woche gesehen hat, unter ihrem
+Der Tab Entdecken listet die Geräte, die der Router seit dem Start der Integration gelistet hat (eine Woche lang), unter ihrem
 Namen im Router. Jedes hat drei Funktionen: **Anwesenheit** (anwesend / abwesend), **IP-Adresse**
 und **Verbindung** (Ethernet, WLAN 2,4 GHz, WLAN 5 GHz, Gäste-WLAN). Adresse und Verbindung behalten
 während der Abwesenheit ihren letzten Wert. Mesh-Knoten werden nicht gelistet.

@@ -73,7 +73,7 @@ Abra la pestaña **Descubrir** de la integración y añada los dispositivos que 
 
 ### Dispositivos de la red (presencia)
 
-La pestaña Descubrir lista los dispositivos que el router ha visto durante la última semana, con su
+La pestaña Descubrir lista los dispositivos que el router ha listado desde el inicio de la integración (durante una semana), con su
 nombre en el router. Cada uno tiene tres funciones: **Presencia** (presente / ausente), **Dirección
 IP** y **Conexión** (Ethernet, Wi-Fi 2,4 GHz, Wi-Fi 5 GHz, Wi-Fi de invitados). La dirección y la
 conexión conservan su último valor durante la ausencia. Los nodos mesh no se listan.

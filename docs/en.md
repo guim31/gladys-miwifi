@@ -74,7 +74,7 @@ Open the **Discovery** tab of the integration and add the devices you want.
 
 ### Network devices (presence)
 
-The Discovery tab lists the devices the router has seen during the last week, under their name in
+The Discovery tab lists the devices the router has listed since the integration started (kept a week), under their name in
 the router. Each one has three features: **Presence** (present / away), **IP address** and
 **Connection** (Ethernet, Wi-Fi 2.4 GHz, Wi-Fi 5 GHz, guest Wi-Fi). The address and the connection
 keep their last value while the device is away. The mesh nodes are not listed.

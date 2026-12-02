@@ -71,6 +71,9 @@ export const HUB_TIMINGS = {
   clientMemoryMs: 7 * 24 * 60 * 60_000,
   // A reboot answers before restarting, or hangs up: never wait long.
   commandTimeoutMs: 15_000,
+  // After a reboot asked by Gladys, the WAN going down and up again is not
+  // an Internet outage worth a scene.
+  rebootQuietMs: 10 * 60_000,
 };
 
 const MAX_STATES_PER_REQUEST = 100;
@@ -105,7 +108,9 @@ export class MiWifiHub {
     this.signature = null;
     this.router = null;
     this.resetReading();
-    this.saved = { knownMacs: {}, baselined: false };
+    this.saved = { routerId: null, knownMacs: {}, baselined: false };
+    this.quietUntil = 0;
+    this.silentOutage = false;
     /** Last value published per feature external id: { key, at }. */
     this.published = new Map();
     this.transports = new Map();
@@ -163,6 +168,7 @@ export class MiWifiHub {
           ? saved.knownMacs
           : {},
       baselined: saved.baselined === true,
+      routerId: typeof saved.routerId === 'string' ? saved.routerId : null,
     };
     await this.reconfigure(config);
   }
@@ -274,6 +280,18 @@ export class MiWifiHub {
     await this.applyReading(reading);
   }
 
+  /** Forget the token (and, if asked, the hash learned) but keep the client. */
+  dropSession(relearn = false) {
+    if (!this.client) {
+      return;
+    }
+    this.client.token = null;
+    if (relearn) {
+      this.client.algorithm = null;
+      this.client.info = null;
+    }
+  }
+
   label() {
     return this.router ? `Router ${routerName(this.router)}` : `Router ${this.config.host}`;
   }
@@ -292,8 +310,9 @@ export class MiWifiHub {
     if (err.kind === ERROR_KINDS.AUTH) {
       this.retryAfter = this.now() + this.timings.authRetryMs;
     }
-    // A new login next time (the router may have restarted).
-    this.client = null;
+    // A new login next time (the router may have restarted), with the hash
+    // already learned; a refused password asks the router again.
+    this.dropSession(err.kind === ERROR_KINDS.AUTH);
     await this.publishTransports();
     await this.publishConnectionStatus();
     if (wasReachable !== false) {
@@ -313,6 +332,16 @@ export class MiWifiHub {
       // Another router at the same address: start over.
       this.resetReading();
     }
+    if (this.saved.routerId !== routerId) {
+      // The MAC addresses known on another router say nothing about this one.
+      if (this.saved.routerId !== null) {
+        this.saved.knownMacs = {};
+        this.saved.baselined = false;
+      }
+      this.saved.routerId = routerId;
+      this.store.save(this.saved);
+    }
+    const recovered = this.snapshot.reachable === false;
     this.router = {
       id: routerId,
       host: this.config.host,
@@ -330,14 +359,22 @@ export class MiWifiHub {
     this.snapshot.error = null;
     this.snapshot.reachable = true;
     this.retryAfter = 0;
+    if (recovered) {
+      this.presence.restart(now);
+    }
     for (const gap of reading.gaps) {
       this.problem(`gap:${gap.what}`, `${this.label()}: ${gap.message}`);
+    }
+    if (!reading.gaps.some((gap) => gap.what === 'wan_info')) {
+      this.resolved('gap:wan_info', `${this.label()}: WAN information readable again`);
     }
     this.snapshot.gaps = reading.gaps;
     this.snapshot.status = status;
 
     const widgetsChanged = new Set();
-    await this.applyWan(parseWan(reading.wan), now, widgetsChanged);
+    // WAN information refused this time: the last one stands (no false transition).
+    const wan = reading.wan ? parseWan(reading.wan) : this.snapshot.wan;
+    await this.applyWan(wan, now, widgetsChanged);
 
     const listed = parseDeviceList(reading.devices);
     const seen = new Map([...listed].filter(([, client]) => client.seen));
@@ -387,18 +424,27 @@ export class MiWifiHub {
       }
       return;
     }
-    // Transitions: one event each, never on the first reading.
+    // Transitions: one event each, never on the first reading, nor while the
+    // router restarts after a reboot asked by Gladys.
+    const quiet = now < this.quietUntil;
     if (before.up && !wan.up) {
       this.wanDownSince = now;
       logger.info(`${this.label()}: Internet is down`);
       widgetsChanged.add(WIDGET_KEYS.ROUTER);
-      await this.fire(TRIGGERS.INTERNET_DOWN, {});
+      this.silentOutage = quiet;
+      if (!quiet) {
+        await this.fire(TRIGGERS.INTERNET_DOWN, {});
+      }
     } else if (!before.up && wan.up) {
       const downMinutes = Math.round((now - (this.wanDownSince ?? now)) / 60_000);
       this.wanDownSince = null;
       logger.info(`${this.label()}: Internet is back after ${downMinutes} min`);
       widgetsChanged.add(WIDGET_KEYS.ROUTER);
-      await this.fire(TRIGGERS.INTERNET_UP, { down_minutes: downMinutes });
+      // An outage that started silently ends silently.
+      if (!quiet && !this.silentOutage) {
+        await this.fire(TRIGGERS.INTERNET_UP, { down_minutes: downMinutes });
+      }
+      this.silentOutage = false;
     }
   }
 
@@ -423,6 +469,11 @@ export class MiWifiHub {
     }
     const followed = this.followedClients();
     const presentNow = followed.filter((mac) => this.presence.presence(mac) === 1).length;
+    const changed = new Map(changes.map((change) => [change.mac, change]));
+    // Present before this reading: the unchanged present ones, and the changed ones that were.
+    const presentBefore = followed.filter((mac) =>
+      changed.has(mac) ? changed.get(mac).before === 1 : this.presence.presence(mac) === 1,
+    ).length;
     for (const { mac, after } of real) {
       const client = this.clients.get(mac);
       const data = { device: clientIds(this.gladys, mac).device, name: this.deviceName(mac) };
@@ -441,7 +492,7 @@ export class MiWifiHub {
     const arrivals = real.filter((change) => change.after === 1);
     const departures = real.filter((change) => change.after === 0);
     // Nobody was home before this reading, and someone is now.
-    if (arrivals.length > 0 && presentNow === arrivals.length) {
+    if (arrivals.length > 0 && presentBefore === 0) {
       const first = arrivals[0].mac;
       await this.fire(TRIGGERS.FIRST_ARRIVED, {
         device: clientIds(this.gladys, first).device,
@@ -594,7 +645,11 @@ export class MiWifiHub {
     const parsed = parseDeviceId(this.gladys, device.external_id);
     if (parsed?.type === DEVICE_TYPES.CLIENT && this.snapshot.reachable) {
       // Follow it at once, from the last reading (no event: it was unknown).
-      this.presence.update(this.followedClients(), this.lastSeen);
+      // Only this one: the others change at the next reading, with their events.
+      const mac = normalizeMac(parsed.id);
+      if (mac) {
+        this.presence.update([mac], this.lastSeen);
+      }
     }
     await this.publishStates();
     if (parsed) {
@@ -761,10 +816,10 @@ export class MiWifiHub {
     if (!this.ready()) {
       throw new ActionFailure(this.connectionStatus().message);
     }
-    if (!this.client) {
-      this.retryAfter = 0;
-      await this.pollAll();
-    }
+    // A fresh reading first: a router that no longer answers would hang up on
+    // the reboot too, and that must not pass for "restarting".
+    this.retryAfter = 0;
+    await this.pollAll();
     if (!this.client || !this.snapshot.reachable) {
       throw new ActionFailure(
         ERROR_TEXT[this.snapshot.error?.kind] ?? ERROR_TEXT[ERROR_KINDS.UNREACHABLE],
@@ -784,7 +839,8 @@ export class MiWifiHub {
       }
     }
     logger.info(`${this.label()}: reboot requested`);
-    this.client = null;
+    this.quietUntil = this.now() + this.timings.rebootQuietMs;
+    this.dropSession();
     return { rebooting: true };
   }
 
@@ -793,7 +849,7 @@ export class MiWifiHub {
   /** "Test the connection": log in again, then read everything. Throws on failure. */
   async testConnection() {
     await this.polling?.catch(() => {});
-    this.client = null;
+    this.dropSession();
     this.retryAfter = 0;
     await this.pollAll();
     if (!this.ready() || !this.snapshot.reachable) {

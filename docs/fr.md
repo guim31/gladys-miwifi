@@ -74,7 +74,7 @@ Ouvrez l'onglet **Découverte** de l'intégration et ajoutez les appareils voulu
 
 ### Appareils du réseau (présence)
 
-L'onglet Découverte liste les appareils vus par le routeur pendant la dernière semaine, sous leur
+L'onglet Découverte liste les appareils listés par le routeur depuis le démarrage de l'intégration (gardés une semaine), sous leur
 nom dans le routeur. Chacun a trois fonctionnalités : **Présence** (présent / absent), **Adresse
 IP** et **Connexion** (Ethernet, Wi-Fi 2,4 GHz, Wi-Fi 5 GHz, Wi-Fi invité). L'adresse et la
 connexion gardent leur dernière valeur pendant l'absence. Les nœuds mesh ne sont pas listés.

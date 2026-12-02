@@ -7,8 +7,9 @@
 // it was last seen: a phone asleep drops off the Wi-Fi for a few minutes
 // without leaving home.
 //
-// When the router cannot be read, nothing changes: an outage of the router
-// never sends the whole household away. (Adapted from guim31/gladys-keenetic.)
+// When the router cannot be read, nothing changes, and the delay starts again
+// when it answers (restart()): an outage or a reboot of the router never sends
+// the whole household away. (Adapted from guim31/gladys-keenetic.)
 // -----------------------------------------------------------------------------
 
 export class PresenceTracker {
@@ -62,6 +63,20 @@ export class PresenceTracker {
       }
     }
     return changed;
+  }
+
+  /**
+   * The router is readable again after an outage or a reboot: the devices not
+   * yet back on its Wi-Fi get the whole departure delay from now, instead of
+   * being sent away at once.
+   */
+  restart(now = this.now()) {
+    for (const record of this.records.values()) {
+      if (record.present !== 0) {
+        record.lastSeen = Math.max(record.lastSeen ?? 0, now);
+      }
+    }
+    this.startedAt = Math.max(this.startedAt, now);
   }
 
   /** 1, 0, or null while unknown (not seen since the start, delay not over). */
